@@ -1,0 +1,58 @@
+{
+  "name": {
+    "pl": "Gdańsk Curling Club",
+    "en": "Gdańsk Curling Club"
+  },
+  "email": "kontakt@gdanskcurling.pl",
+  "phone": "+48 000 000 000",
+  "venue": {
+    "name": "[Nazwa lodowiska – do uzupełnienia]",
+    "street": "[Ulica i numer – do uzupełnienia]",
+    "postalCode": "80-000",
+    "city": "Gdańsk",
+    "lat": 54.352,
+    "lng": 18.6466,
+    "directions": {
+      "pl": "[Do uzupełnienia: dojazd tramwajem/autobusem, parking, wejście do hali.]",
+      "en": "[To fill in: tram/bus connections, parking, entrance to the rink.]"
+    }
+  },
+  "social": {
+    "facebook": "",
+    "instagram": "",
+    "youtube": ""
+  },
+  "schedule": [
+    {
+      "day": "tue",
+      "start": "20:00",
+      "end": "22:00",
+      "label": { "pl": "Trening klubowy", "en": "Club training" },
+      "beginners": false
+    },
+    {
+      "day": "thu",
+      "start": "20:00",
+      "end": "22:00",
+      "label": {
+        "pl": "Trening drużyn ligowych",
+        "en": "League teams training"
+      },
+      "beginners": false
+    },
+    {
+      "day": "sat",
+      "start": "10:00",
+      "end": "12:00",
+      "label": {
+        "pl": "Zajęcia dla początkujących",
+        "en": "Beginners' session"
+      },
+      "beginners": true
+    }
+  ],
+  "scheduleNote": {
+    "pl": "Godziny mogą się zmieniać w trakcie sezonu – aktualne zmiany ogłaszamy w Aktualnościach.",
+    "en": "Times may change during the season – we announce changes in the News section."
+  }
+}
