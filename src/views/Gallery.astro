@@ -1,0 +1,67 @@
+---
+import Base from '../layouts/Base.astro';
+import PhotoGrid from '../components/PhotoGrid.astro';
+import YouTube from '../components/YouTube.astro';
+import { getAlbums, getPosts } from '../lib/content';
+import { alternatesFor, formatDate, useTranslations, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const albums = await getAlbums();
+const posts = await getPosts(lang);
+
+// Photos and videos attached to news posts appear here automatically.
+const newsPhotos = posts.flatMap((p) =>
+  [...(p.data.cover ? [p.data.cover] : []), ...p.data.images].map((src) => ({ src, caption: p.data.title })),
+);
+const videos = [
+  ...albums.flatMap((a) => a.data.videos.map((url) => ({ url, title: (lang === 'en' && a.data.title_en) || a.data.title }))),
+  ...posts.flatMap((p) => p.data.videos.map((url) => ({ url, title: p.data.title }))),
+];
+---
+
+<Base lang={lang} title={t('gallery.title')} description={t('gallery.description')} alternates={alternatesFor('gallery')}>
+  <div class="container section">
+    <header class="page-head">
+      <h1>{t('gallery.title')}</h1>
+      <p class="lead">{t('gallery.description')}</p>
+    </header>
+
+    {
+      albums.map((album) => (
+        <section class="section-tight" id={album.id}>
+          <h2>{(lang === 'en' && album.data.title_en) || album.data.title}</h2>
+          <p class="small muted">
+            {formatDate(album.data.date, lang)} · {album.data.photos.length} {t('gallery.photos')}
+          </p>
+          <PhotoGrid lang={lang} photos={album.data.photos.map((p) => ({ src: p.image, caption: p.caption }))} />
+        </section>
+      ))
+    }
+
+    {
+      videos.length > 0 && (
+        <section class="section-tight">
+          <h2>{t('gallery.videos')}</h2>
+          <div class="video-grid">
+            {videos.map((v) => (
+              <YouTube url={v.url} title={v.title} />
+            ))}
+          </div>
+        </section>
+      )
+    }
+
+    {
+      newsPhotos.length > 0 && (
+        <section class="section-tight">
+          <h2>{t('gallery.fromNews')}</h2>
+          <PhotoGrid lang={lang} photos={newsPhotos} />
+        </section>
+      )
+    }
+  </div>
+</Base>

@@ -1,0 +1,18 @@
+---
+import TextPage from './TextPage.astro';
+import club from '../data/club.json';
+import { routes, useTranslations, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<TextPage lang={lang} name="membership" route="membership">
+  <p class="actions section-tight">
+    <a class="button" href={`mailto:${club.email}`}>{t('contact.write')}</a>
+    <a class="button button-ghost" href={routes.schedule[lang]}>{t('home.ctaSchedule')}</a>
+  </p>
+</TextPage>

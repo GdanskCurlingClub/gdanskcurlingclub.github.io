@@ -1,0 +1,45 @@
+---
+import Base from '../layouts/Base.astro';
+import PostCard from '../components/PostCard.astro';
+import { getPosts } from '../lib/content';
+import { alternatesFor, useTranslations, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const posts = await getPosts(lang);
+const categories = ['news', 'competition', 'results'] as const;
+---
+
+<Base lang={lang} title={t('news.title')} description={t('news.description')} alternates={alternatesFor('news')}>
+  <div class="container section">
+    <header class="page-head">
+      <h1>{t('news.title')}</h1>
+      <p class="lead">{t('news.description')}</p>
+    </header>
+
+    <div class="filters" role="group" aria-label={t('news.title')}>
+      <button type="button" data-filter="all" aria-pressed="true">{t('news.all')}</button>
+      {categories.map((c) => <button type="button" data-filter={c} aria-pressed="false">{t(`cat.${c}`)}</button>)}
+    </div>
+
+    {posts.length === 0 && <p>{t('news.empty')}</p>}
+    <div class="card-grid" id="news-list">
+      {posts.map((post) => <PostCard post={post} />)}
+    </div>
+  </div>
+</Base>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
+  const cards = document.querySelectorAll<HTMLElement>('#news-list [data-category]');
+  buttons.forEach((btn) =>
+    btn.addEventListener('click', () => {
+      const filter = btn.dataset.filter;
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      cards.forEach((card) => (card.hidden = filter !== 'all' && card.dataset.category !== filter));
+    }),
+  );
+</script>

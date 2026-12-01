@@ -1,0 +1,98 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import PostCard from '../components/PostCard.astro';
+import UpcomingEvents from '../components/UpcomingEvents.astro';
+import club from '../data/club.json';
+import hero from '../assets/hero.jpg';
+import { getEvents, getPosts } from '../lib/content';
+import { alternatesFor, routes, useTranslations, type Lang, type UiKey } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const latest = (await getPosts(lang)).slice(0, 3);
+const events = await getEvents(lang);
+const name = club.name[lang];
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SportsOrganization',
+  name,
+  alternateName: club.name[lang === 'pl' ? 'en' : 'pl'],
+  sport: 'Curling',
+  url: new URL(routes.home[lang], Astro.site).toString(),
+  email: club.email,
+  telephone: club.phone,
+  sameAs: Object.values(club.social).filter(Boolean),
+  location: {
+    '@type': 'SportsActivityLocation',
+    name: club.venue.name,
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: club.venue.street,
+      postalCode: club.venue.postalCode,
+      addressLocality: club.venue.city,
+      addressCountry: 'PL',
+    },
+    geo: { '@type': 'GeoCoordinates', latitude: club.venue.lat, longitude: club.venue.lng },
+  },
+};
+---
+
+<Base lang={lang} title={name} description={t('home.tagline')} alternates={alternatesFor('home')} jsonLd={jsonLd}>
+  <section class="hero">
+    <Image src={hero} alt="" class="hero-bg" widths={[800, 1400, 2000]} sizes="100vw" loading="eager" fetchpriority="high" />
+    <div class="container hero-content">
+      <h1>{name}</h1>
+      <p class="lead">{t('home.tagline')}</p>
+      <p class="actions">
+        <a class="button" href={routes.membership[lang]}>{t('home.ctaTry')}</a>
+        <a class="button button-ghost" href={routes.schedule[lang]}>{t('home.ctaSchedule')}</a>
+      </p>
+    </div>
+  </section>
+
+  <section class="container section info-grid">
+    <div class="panel">
+      <h2>{t('home.whenTitle')}</h2>
+      <ul class="plain">
+        {
+          club.schedule.map((s) => (
+            <li>
+              <strong>{t(`day.${s.day}` as UiKey)}</strong> {s.start}–{s.end}
+              <br />
+              <span class="muted">{s.label[lang]}</span>
+            </li>
+          ))
+        }
+      </ul>
+      <a href={routes.schedule[lang]}>{t('nav.schedule')} →</a>
+    </div>
+    <div class="panel">
+      <h2>{t('home.whereTitle')}</h2>
+      <p>
+        <strong>{club.venue.name}</strong><br />
+        {club.venue.street}<br />
+        {club.venue.postalCode} {club.venue.city}
+      </p>
+      <a href={routes.contact[lang]}>{t('contact.directions')} →</a>
+    </div>
+    <div class="panel">
+      <h2>{t('home.upcomingTitle')}</h2>
+      <UpcomingEvents events={events} limit={3} />
+    </div>
+  </section>
+
+  <section class="container section">
+    <div class="section-head">
+      <h2>{t('home.latestTitle')}</h2>
+      <a href={routes.news[lang]}>{t('home.allNews')} →</a>
+    </div>
+    <div class="card-grid">
+      {latest.map((post) => <PostCard post={post} />)}
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,25 @@
+---
+import TextPage from './TextPage.astro';
+import ScheduleTable from '../components/ScheduleTable.astro';
+import UpcomingEvents from '../components/UpcomingEvents.astro';
+import { getEvents } from '../lib/content';
+import { useTranslations, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const events = await getEvents(lang);
+---
+
+<TextPage lang={lang} name="schedule" route="schedule">
+  <section slot="before" class="section-tight">
+    <h2>{t('schedule.weekly')}</h2>
+    <ScheduleTable lang={lang} />
+  </section>
+  <section class="section">
+    <h2>{t('schedule.competitions')}</h2>
+    <UpcomingEvents events={events} limit={10} />
+  </section>
+</TextPage>
