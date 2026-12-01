@@ -27,22 +27,28 @@ const faqJsonLd = {
 ---
 
 <TextPage lang={lang} name="membership" route="membership" jsonLd={faqJsonLd}>
-  <p class="actions section-tight">
-    <a class="button" href={`mailto:${club.email}`}>{t('contact.write')}</a>
-    <a class="button button-ghost" href={routes.schedule[lang]}>{t('home.ctaSchedule')}</a>
-  </p>
-
-  <section class="faq">
-    <h2>{t('faq.title')}</h2>
-    <div class="faq-list">
-      {
-        faqs.map((item) => (
-          <details class="faq-item">
-            <summary>{item.q}</summary>
-            <p>{item.a}</p>
-          </details>
-        ))
-      }
+  <Fragment slot="aside">
+    <div class="cta-panel">
+      <h2>{t('home.ctaTry')}</h2>
+      <p>{t('home.tagline')}</p>
+      <p class="actions">
+        <a class="button" href={`mailto:${club.email}`}>{t('contact.write')}</a>
+        <a class="button button-ghost" href={routes.schedule[lang]}>{t('home.ctaSchedule')}</a>
+      </p>
     </div>
-  </section>
+
+    <section class="faq">
+      <h2>{t('faq.title')}</h2>
+      <div class="faq-list">
+        {
+          faqs.map((item) => (
+            <details class="faq-item">
+              <summary>{item.q}</summary>
+              <p>{item.a}</p>
+            </details>
+          ))
+        }
+      </div>
+    </section>
+  </Fragment>
 </TextPage>

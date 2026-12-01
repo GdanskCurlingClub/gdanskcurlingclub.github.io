@@ -12,8 +12,8 @@ const t = useTranslations(lang);
 ---
 
 <TextPage lang={lang} name="about" route="about">
-  <section class="section split">
-    <div>
+  <Fragment slot="aside">
+    <div class="panel">
       <h2>{t('home.whereTitle')}</h2>
       <p>
         <strong>{club.venue.name}</strong><br />
@@ -24,5 +24,5 @@ const t = useTranslations(lang);
       <p>{club.venue.directions[lang]}</p>
     </div>
     <MapEmbed lang={lang} />
-  </section>
+  </Fragment>
 </TextPage>

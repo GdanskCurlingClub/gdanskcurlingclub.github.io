@@ -18,8 +18,10 @@ const events = await getEvents(lang);
     <h2>{t('schedule.weekly')}</h2>
     <ScheduleTable lang={lang} />
   </section>
-  <section class="section">
-    <h2>{t('schedule.competitions')}</h2>
-    <UpcomingEvents events={events} limit={10} />
-  </section>
+  <Fragment slot="aside">
+    <div class="panel">
+      <h2>{t('schedule.competitions')}</h2>
+      <UpcomingEvents events={events} limit={10} />
+    </div>
+  </Fragment>
 </TextPage>
