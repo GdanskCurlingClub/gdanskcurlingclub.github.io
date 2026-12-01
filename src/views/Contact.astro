@@ -14,11 +14,13 @@ const socialNames: Record<string, string> = { facebook: 'Facebook', instagram: '
 ---
 
 <Base lang={lang} title={t('contact.title')} description={t('contact.description')} alternates={alternatesFor('contact')}>
-  <div class="container section">
-    <header class="page-head">
+  <header class="page-banner">
+    <div class="container">
       <h1>{t('contact.title')}</h1>
       <p class="lead">{t('contact.description')}</p>
-    </header>
+    </div>
+  </header>
+  <div class="container section">
 
     <div class="info-grid">
       <div class="panel">
