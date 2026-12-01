@@ -1,0 +1,50 @@
+---
+import club from '../data/club.json';
+import { routes, useTranslations, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const socials = Object.entries(club.social).filter(([, url]) => url);
+const socialNames: Record<string, string> = { facebook: 'Facebook', instagram: 'Instagram', youtube: 'YouTube' };
+---
+
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div>
+      <p class="footer-name">{club.name[lang]}</p>
+      <p>
+        {club.venue.name}<br />
+        {club.venue.street}, {club.venue.postalCode} {club.venue.city}
+      </p>
+    </div>
+    <div>
+      <p><a href={`mailto:${club.email}`}>{club.email}</a></p>
+      <p><a href={`tel:${club.phone.replace(/\s/g, '')}`}>{club.phone}</a></p>
+      {
+        socials.length > 0 && (
+          <p class="footer-socials">
+            {socials.map(([name, url]) => (
+              <a href={url} rel="me noopener" target="_blank">
+                {socialNames[name] ?? name}
+              </a>
+            ))}
+          </p>
+        )
+      }
+    </div>
+    <div>
+      <ul class="footer-links">
+        <li><a href={routes.schedule[lang]}>{t('nav.schedule')}</a></li>
+        <li><a href={routes.membership[lang]}>{t('nav.membership')}</a></li>
+        <li><a href={routes.contact[lang]}>{t('nav.contact')}</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="container footer-bottom">
+    <p>{t('footer.privacy')}</p>
+    <p>© {new Date().getFullYear()} {club.name[lang]}. {t('footer.rights')}</p>
+  </div>
+</footer>

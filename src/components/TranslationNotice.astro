@@ -1,0 +1,14 @@
+---
+import type { TranslationStatus } from '../lib/content';
+import { useTranslations, type Lang } from '../i18n';
+
+interface Props {
+  status: TranslationStatus;
+  lang: Lang;
+}
+const { status, lang } = Astro.props;
+const t = useTranslations(lang);
+---
+
+{status === 'machine' && <p class="notice">{t('translation.machine')}</p>}
+{status === 'missing' && <p class="notice">{t('translation.missing')}</p>}

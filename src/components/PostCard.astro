@@ -1,0 +1,29 @@
+---
+import { Image } from 'astro:assets';
+import type { LocalizedPost } from '../lib/content';
+import { formatDate, postUrl, useTranslations } from '../i18n';
+import placeholder from '../assets/hero.jpg';
+
+interface Props {
+  post: LocalizedPost;
+}
+const { post } = Astro.props;
+const { data, lang } = post;
+const t = useTranslations(lang);
+const href = postUrl(post.slug, lang);
+---
+
+<article class="card post-card" data-category={data.category}>
+  <a href={href} class="card-media" tabindex="-1" aria-hidden="true">
+    <Image src={data.cover ?? placeholder} alt="" width={640} height={360} fit="cover" />
+  </a>
+  <div class="card-body">
+    <p class="meta">
+      <span class={`badge badge-${data.category}`}>{t(`cat.${data.category}`)}</span>
+      <time datetime={data.date.toISOString()}>{formatDate(data.date, lang)}</time>
+    </p>
+    <h3><a href={href}>{data.title}</a></h3>
+    {data.summary && <p>{data.summary}</p>}
+    {post.status === 'missing' && <p class="small muted">{t('translation.missing')}</p>}
+  </div>
+</article>

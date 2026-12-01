@@ -1,0 +1,26 @@
+---
+import club from '../data/club.json';
+import { useTranslations, type Lang } from '../i18n';
+
+// OpenStreetMap embed: free, no API key and no tracking cookies.
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const { lat, lng } = club.venue;
+const d = 0.006;
+const bbox = [lng - d, lat - d / 2, lng + d, lat + d / 2].join(',');
+---
+
+<div class="map">
+  <iframe
+    title={club.venue.name}
+    src={`https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${lat},${lng}`}
+    loading="lazy"></iframe>
+</div>
+<p>
+  <a href={`https://www.google.com/maps/search/?api=1&query=${lat},${lng}`} target="_blank" rel="noopener">
+    {t('contact.openMap')} ↗
+  </a>
+</p>

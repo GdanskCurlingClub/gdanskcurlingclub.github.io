@@ -1,0 +1,58 @@
+---
+import Logo from './Logo.astro';
+import club from '../data/club.json';
+import { routes, useTranslations, type Alternates, type Lang, type RouteKey } from '../i18n';
+
+interface Props {
+  lang: Lang;
+  alternates: Alternates;
+}
+const { lang, alternates } = Astro.props;
+const t = useTranslations(lang);
+const otherLang: Lang = lang === 'pl' ? 'en' : 'pl';
+
+const items: RouteKey[] = ['about', 'schedule', 'membership', 'news', 'gallery', 'contact'];
+const current = Astro.url.pathname;
+const isActive = (key: RouteKey) => current.startsWith(routes[key][lang]);
+---
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href={routes.home[lang]}>
+      <Logo size={40} />
+      <span>{club.name[lang]}</span>
+    </a>
+
+    <button class="menu-toggle" aria-expanded="false" aria-controls="site-nav">
+      <span class="menu-icon" aria-hidden="true"></span>
+      <span class="sr-only">{t('nav.menu')}</span>
+    </button>
+
+    <nav id="site-nav" class="site-nav" aria-label={t('nav.menu')}>
+      <ul>
+        {
+          items.map((key) => (
+            <li>
+              <a href={routes[key][lang]} aria-current={isActive(key) ? 'page' : undefined}>
+                {t(`nav.${key}`)}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <a class="lang-switch" href={alternates[otherLang]} hreflang={otherLang} lang={otherLang} aria-label={t('lang.switchLabel')}>
+        {otherLang.toUpperCase()}
+      </a>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>('.menu-toggle');
+  const nav = document.getElementById('site-nav');
+  toggle?.addEventListener('click', () => {
+    const open = toggle.getAttribute('aria-expanded') === 'true';
+    toggle.setAttribute('aria-expanded', String(!open));
+    nav?.classList.toggle('open', !open);
+  });
+</script>

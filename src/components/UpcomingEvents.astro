@@ -1,0 +1,52 @@
+---
+import type { LocalizedPost } from '../lib/content';
+import { formatDate, postUrl, useTranslations } from '../i18n';
+
+interface Props {
+  events: LocalizedPost[];
+  limit?: number;
+}
+const { events, limit = 5 } = Astro.props;
+const lang = events[0]?.lang ?? 'pl';
+const t = useTranslations(lang);
+---
+
+<div class="events" data-limit={limit}>
+  <ul class="event-list">
+    {
+      events.map((e) => {
+        const start = e.data.eventDate!;
+        const end = e.data.eventEndDate ?? start;
+        return (
+          <li data-end={end.toISOString()}>
+            <time datetime={start.toISOString()} class="event-date">
+              <span class="event-day">{formatDate(start, lang, { day: 'numeric' })}</span>
+              <span class="event-month">{formatDate(start, lang, { month: 'short' })}</span>
+            </time>
+            <div>
+              <a href={postUrl(e.slug, lang)}>{e.data.title}</a>
+              {e.data.eventLocation && <p class="small muted">{e.data.eventLocation}</p>}
+            </div>
+          </li>
+        );
+      })
+    }
+  </ul>
+  <p class="muted events-empty" hidden={events.length > 0}>{t('home.noUpcoming')}</p>
+</div>
+
+<script>
+  // The site is built ahead of time, so past competitions are hidden in the visitor's browser.
+  document.querySelectorAll<HTMLElement>('.events').forEach((box) => {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const limit = Number(box.dataset.limit);
+    let shown = 0;
+    box.querySelectorAll<HTMLLIElement>('li[data-end]').forEach((li) => {
+      const upcoming = new Date(li.dataset.end!) >= today;
+      li.hidden = !upcoming || shown >= limit;
+      if (!li.hidden) shown++;
+    });
+    box.querySelector<HTMLElement>('.events-empty')!.hidden = shown > 0;
+  });
+</script>

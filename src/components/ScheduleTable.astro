@@ -1,0 +1,39 @@
+---
+import club from '../data/club.json';
+import { useTranslations, type Lang, type UiKey } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<div class="table-wrap">
+  <table class="schedule">
+    <thead>
+      <tr>
+        <th scope="col">{t('schedule.day')}</th>
+        <th scope="col">{t('schedule.time')}</th>
+        <th scope="col">{t('schedule.what')}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {
+        club.schedule.map((s) => (
+          <tr>
+            <td>{t(`day.${s.day}` as UiKey)}</td>
+            <td class="nowrap">
+              {s.start}–{s.end}
+            </td>
+            <td>
+              {s.label[lang]}
+              {s.beginners && <span class="badge badge-beginners">{t('schedule.beginners')}</span>}
+            </td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</div>
+<p class="small muted">{club.scheduleNote[lang]}</p>

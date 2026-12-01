@@ -1,0 +1,39 @@
+---
+import { youtubeId } from '../lib/content';
+
+// Privacy-friendly embed: the YouTube player (and its cookies) only loads after a click.
+interface Props {
+  url: string;
+  title?: string;
+}
+const { url, title = 'YouTube' } = Astro.props;
+const id = youtubeId(url);
+---
+
+{
+  id ? (
+    <div class="video" data-youtube={id}>
+      <button type="button" class="video-play" aria-label={`▶ ${title}`}>
+        <img src={`https://i.ytimg.com/vi/${id}/hqdefault.jpg`} alt="" loading="lazy" width="480" height="360" />
+        <span class="video-icon" aria-hidden="true" />
+      </button>
+    </div>
+  ) : (
+    <p>
+      <a href={url}>{url}</a>
+    </p>
+  )
+}
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-youtube]').forEach((box) => {
+    box.querySelector('button')?.addEventListener('click', () => {
+      const iframe = document.createElement('iframe');
+      iframe.src = `https://www.youtube-nocookie.com/embed/${box.dataset.youtube}?autoplay=1`;
+      iframe.title = 'YouTube';
+      iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+      iframe.allowFullscreen = true;
+      box.replaceChildren(iframe);
+    });
+  });
+</script>
