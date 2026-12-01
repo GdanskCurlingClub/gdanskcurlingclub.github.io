@@ -1,0 +1,48 @@
+# Translates new or changed Polish posts/pages to English with DeepL and commits the result.
+# Needs a repository secret DEEPL_API_KEY (Settings → Secrets and variables → Actions).
+name: Translate content
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/content/**/*.pl.md'
+  workflow_dispatch:
+
+concurrency:
+  group: translate
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  translate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Translate
+        run: node scripts/translate.mjs
+        env:
+          DEEPL_API_KEY: ${{ secrets.DEEPL_API_KEY }}
+
+      - name: Commit translations
+        run: |
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "No changes."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/content
+          git commit -m "Automatyczne tłumaczenie EN"
+          git pull --rebase
+          git push
