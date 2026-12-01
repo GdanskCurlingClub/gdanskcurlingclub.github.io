@@ -1,0 +1,14 @@
+---
+import type { GetStaticPaths } from 'astro';
+import View from '../../../views/NewsPost.astro';
+import { getPosts, type LocalizedPost } from '../../../lib/content';
+
+export const getStaticPaths = (async () => {
+  const posts = await getPosts('en');
+  return posts.map((post) => ({ params: { slug: post.slug }, props: { post } }));
+}) satisfies GetStaticPaths;
+
+const { post } = Astro.props as { post: LocalizedPost };
+---
+
+<View post={post} />

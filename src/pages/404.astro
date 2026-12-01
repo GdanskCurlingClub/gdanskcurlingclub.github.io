@@ -1,0 +1,16 @@
+---
+import Base from '../layouts/Base.astro';
+import { routes, ui } from '../i18n';
+
+// One 404 page for both languages (hosts serve /404.html for any missing URL).
+---
+
+<Base lang="pl" title={ui.pl['404.title']} description={ui.pl['404.text']} alternates={routes.home} noindex>
+  <div class="container section page-head">
+    <h1>{ui.pl['404.title']}</h1>
+    <p class="lead">{ui.pl['404.text']}</p>
+    <p><a class="button" href={routes.home.pl}>{ui.pl['404.home']}</a></p>
+    <hr />
+    <p lang="en"><strong>{ui.en['404.title']}.</strong> {ui.en['404.text']} <a href={routes.home.en}>{ui.en['404.home']}</a></p>
+  </div>
+</Base>
