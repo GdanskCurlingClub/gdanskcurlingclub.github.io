@@ -8,11 +8,41 @@ interface Props {
 }
 const { lang } = Astro.props;
 const t = useTranslations(lang);
+
+const faqs = [
+  { q: t('faq.q1'), a: t('faq.a1') },
+  { q: t('faq.q2'), a: t('faq.a2') },
+  { q: t('faq.q3'), a: t('faq.a3') },
+];
+
+const faqJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((item) => ({
+    '@type': 'Question',
+    name: item.q,
+    acceptedAnswer: { '@type': 'Answer', text: item.a },
+  })),
+};
 ---
 
-<TextPage lang={lang} name="membership" route="membership">
+<TextPage lang={lang} name="membership" route="membership" jsonLd={faqJsonLd}>
   <p class="actions section-tight">
     <a class="button" href={`mailto:${club.email}`}>{t('contact.write')}</a>
     <a class="button button-ghost" href={routes.schedule[lang]}>{t('home.ctaSchedule')}</a>
   </p>
+
+  <section class="faq">
+    <h2>{t('faq.title')}</h2>
+    <div class="faq-list">
+      {
+        faqs.map((item) => (
+          <details class="faq-item">
+            <summary>{item.q}</summary>
+            <p>{item.a}</p>
+          </details>
+        ))
+      }
+    </div>
+  </section>
 </TextPage>
