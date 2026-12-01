@@ -4,17 +4,17 @@
     "en": "Gdańsk Curling Club"
   },
   "email": "kontakt@gdanskcurling.pl",
-  "phone": "+48 000 000 000",
+  "phone": "+48 602 230 045",
   "venue": {
-    "name": "[Nazwa lodowiska – do uzupełnienia]",
-    "street": "[Ulica i numer – do uzupełnienia]",
-    "postalCode": "80-000",
+    "name": "Gdańskie Lodowisko",
+    "street": "Plac Zebrań Ludowych",
+    "postalCode": "80-203",
     "city": "Gdańsk",
-    "lat": 54.352,
-    "lng": 18.6466,
+    "lat": 54.361807,
+    "lng": 18.639473,
     "directions": {
-      "pl": "[Do uzupełnienia: dojazd tramwajem/autobusem, parking, wejście do hali.]",
-      "en": "[To fill in: tram/bus connections, parking, entrance to the rink.]"
+      "pl": "Niedaleko znajduje się przystanek tramwajowy 'Brama Oliwska', a na miejscu jest również duży parking.",
+      "en": "There is a tram stop nearby - 'Brama Oliwska'. Alternatively, there is a big parking."
     }
   },
   "social": {
