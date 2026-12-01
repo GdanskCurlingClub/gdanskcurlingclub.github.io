@@ -1,0 +1,269 @@
+# Admin panel (Sveltia CMS) configuration – https://sveltiacms.app/en/docs
+# Keep the fields in sync with src/content.config.ts.
+# yaml-language-server: $schema=https://unpkg.com/@sveltia/cms@0.253.1/schema/sveltia-cms.json
+
+backend:
+  name: github
+  repo: GdanskCurlingClub/gdanskcurlingclub.github.io
+  branch: main
+  # Uncomment after deploying the free Sveltia CMS Authenticator (see README → "Admin login").
+  # Until then editors can sign in with a GitHub personal access token.
+  # base_url: https://sveltia-cms-auth.<your-account>.workers.dev
+  commit_messages:
+    create: 'Nowy wpis: {{collection}} / {{slug}} ({{author-name}})'
+    update: 'Edycja: {{collection}} / {{slug}} ({{author-name}})'
+    delete: 'Usunięcie: {{collection}} / {{slug}} ({{author-name}})'
+    uploadMedia: 'Upload: {{path}} ({{author-name}})'
+    deleteMedia: 'Usunięcie pliku: {{path}} ({{author-name}})'
+
+app_title: Gdańsk Curling Club – panel
+site_url: https://gdanskcurlingclub.github.io
+display_url: https://gdanskcurlingclub.github.io
+logo:
+  src: /favicon.svg
+
+# Fallback location for uploads; posts and albums keep their photos in their own folder.
+media_folder: src/assets/uploads
+public_folder: /src/assets/uploads
+
+output:
+  omit_empty_optional_fields: true
+
+# Polish is written first. English is created automatically by the translation workflow
+# (.github/workflows/translate.yml) or can be added by hand in the editor.
+i18n:
+  structure: multiple_files
+  locales: [pl, en]
+  default_locale: pl
+  initial_locales: default
+
+collections:
+  # ---------------------------------------------------------------- News
+  - name: news
+    label: Aktualności
+    label_singular: wpis
+    description: Wpisy o życiu klubu, zapowiedzi zawodów i wyniki. Zdjęcia zapisują się w folderze wpisu.
+    folder: src/content/news
+    path: '{{slug}}/index'
+    slug: '{{year}}-{{month}}-{{slug}}'
+    media_folder: ''
+    public_folder: ''
+    create: true
+    i18n: true
+    sortable_fields: [date, title, category]
+    view_filters:
+      - { label: Zawody, field: category, pattern: competition }
+      - { label: Wyniki, field: category, pattern: results }
+      - { label: Szkice, field: draft, pattern: true }
+    fields:
+      - { name: title, label: Tytuł, widget: string, i18n: true }
+      - name: summary
+        label: Zajawka
+        widget: text
+        required: false
+        i18n: true
+        hint: 1–2 zdania widoczne na liście wpisów i w podglądzie linku na Facebooku.
+      - name: date
+        label: Data publikacji
+        widget: datetime
+        type: date
+        format: YYYY-MM-DD
+        default: '{{now}}'
+        i18n: duplicate
+      - name: category
+        label: Kategoria
+        widget: select
+        default: news
+        i18n: duplicate
+        options:
+          - { label: Z życia klubu, value: news }
+          - { label: Zawody (zapowiedź), value: competition }
+          - { label: Wyniki, value: results }
+      - name: cover
+        label: Zdjęcie główne
+        widget: image
+        required: false
+        i18n: duplicate
+      - name: images
+        label: Zdjęcia
+        widget: image
+        multiple: true
+        required: false
+        i18n: duplicate
+        hint: Pokażą się pod wpisem i automatycznie w Galerii. Duże zdjęcia z telefonu są zmniejszane automatycznie przy budowaniu strony.
+      - name: videos
+        label: Filmy (linki YouTube)
+        widget: list
+        required: false
+        i18n: duplicate
+        hint: Wgraj film na kanał klubu na YouTube (może być niepubliczny) i wklej tutaj link.
+        field:
+          name: url
+          label: Link YouTube
+          widget: string
+          pattern: ['(youtube\.com|youtu\.be)/', 'To musi być link do YouTube']
+      - name: eventDate
+        label: Data zawodów (od)
+        widget: datetime
+        type: date
+        format: YYYY-MM-DD
+        required: false
+        i18n: duplicate
+        hint: Tylko dla kategorii „Zawody” – wpis pojawi się w sekcji Nadchodzące zawody.
+      - name: eventEndDate
+        label: Data zawodów (do)
+        widget: datetime
+        type: date
+        format: YYYY-MM-DD
+        required: false
+        i18n: duplicate
+      - { name: eventLocation, label: Miejsce zawodów, widget: string, required: false, i18n: true }
+      - name: draft
+        label: Szkic (nie publikuj jeszcze)
+        widget: boolean
+        default: false
+        i18n: duplicate
+      - name: machineTranslated
+        label: Tłumaczenie automatyczne
+        widget: boolean
+        default: false
+        required: false
+        i18n: true
+        hint: Dotyczy wersji EN. Zaznaczone = tekst przetłumaczony automatycznie, odświeżany po każdej zmianie wersji PL. Odznacz po ręcznej poprawce, aby jej nie nadpisać.
+      - { name: sourceHash, label: sourceHash, widget: hidden, i18n: true }
+      - { name: body, label: Treść, widget: markdown, i18n: true }
+
+  # ---------------------------------------------------------------- Gallery
+  - name: gallery
+    label: Galeria
+    label_singular: album
+    description: Albumy ze zdjęciami. Zdjęcia z Aktualności trafiają do galerii automatycznie.
+    folder: src/content/gallery
+    path: '{{slug}}/index'
+    slug: '{{year}}-{{month}}-{{slug}}'
+    media_folder: ''
+    public_folder: ''
+    create: true
+    i18n: false
+    sortable_fields: [date, title]
+    fields:
+      - { name: title, label: Tytuł albumu, widget: string }
+      - { name: title_en, label: Tytuł po angielsku, widget: string, required: false }
+      - { name: date, label: Data, widget: datetime, type: date, format: YYYY-MM-DD, default: '{{now}}' }
+      - name: photos
+        label: Zdjęcia
+        widget: list
+        fields:
+          - { name: image, label: Zdjęcie, widget: image }
+          - { name: caption, label: Podpis, widget: string, required: false }
+      - name: videos
+        label: Filmy (linki YouTube)
+        widget: list
+        required: false
+        field:
+          name: url
+          label: Link YouTube
+          widget: string
+          pattern: ['(youtube\.com|youtu\.be)/', 'To musi być link do YouTube']
+
+  # ---------------------------------------------------------------- Static pages
+  - name: pages
+    label: Strony
+    description: Teksty stałych stron serwisu.
+    i18n: true
+    media_folder: /src/assets/pages
+    public_folder: ../../assets/pages
+    files:
+      - name: about
+        label: O klubie
+        file: 'src/content/pages/about.{{locale}}.md'
+        i18n: true
+        fields: &page_fields
+          - { name: title, label: Tytuł, widget: string, i18n: true }
+          - { name: description, label: Opis (dla Google), widget: text, i18n: true, hint: 'Jedno-dwa zdania, ok. 150 znaków.' }
+          - { name: machineTranslated, label: Tłumaczenie automatyczne, widget: boolean, default: false, required: false, i18n: true }
+          - { name: sourceHash, label: sourceHash, widget: hidden, i18n: true }
+          - { name: body, label: Treść, widget: markdown, i18n: true }
+      - name: schedule
+        label: Treningi
+        file: 'src/content/pages/schedule.{{locale}}.md'
+        i18n: true
+        fields: *page_fields
+      - name: membership
+        label: Członkostwo
+        file: 'src/content/pages/membership.{{locale}}.md'
+        i18n: true
+        fields: *page_fields
+
+  # ---------------------------------------------------------------- Club settings
+  - name: settings
+    label: Ustawienia klubu
+    description: Adres, kontakt, plan treningów.
+    i18n: false
+    files:
+      - name: club
+        label: Dane klubu i plan treningów
+        file: src/data/club.json
+        fields:
+          - name: name
+            label: Nazwa klubu
+            widget: object
+            fields:
+              - { name: pl, label: Po polsku, widget: string }
+              - { name: en, label: Po angielsku, widget: string }
+          - { name: email, label: E-mail, widget: string }
+          - { name: phone, label: Telefon, widget: string }
+          - name: venue
+            label: Lodowisko
+            widget: object
+            fields:
+              - { name: name, label: Nazwa, widget: string }
+              - { name: street, label: Ulica i numer, widget: string }
+              - { name: postalCode, label: Kod pocztowy, widget: string }
+              - { name: city, label: Miasto, widget: string }
+              - { name: lat, label: Szerokość geograficzna (z Google Maps), widget: number, value_type: float }
+              - { name: lng, label: Długość geograficzna (z Google Maps), widget: number, value_type: float }
+              - name: directions
+                label: Dojazd
+                widget: object
+                fields:
+                  - { name: pl, label: Po polsku, widget: text }
+                  - { name: en, label: Po angielsku, widget: text }
+          - name: social
+            label: Media społecznościowe
+            widget: object
+            fields:
+              - { name: facebook, label: Facebook (link), widget: string, required: false }
+              - { name: instagram, label: Instagram (link), widget: string, required: false }
+              - { name: youtube, label: YouTube (link), widget: string, required: false }
+          - name: schedule
+            label: Plan treningów
+            widget: list
+            summary: '{{fields.day}} {{fields.start}}–{{fields.end}}'
+            fields:
+              - name: day
+                label: Dzień
+                widget: select
+                options:
+                  - { label: Poniedziałek, value: mon }
+                  - { label: Wtorek, value: tue }
+                  - { label: Środa, value: wed }
+                  - { label: Czwartek, value: thu }
+                  - { label: Piątek, value: fri }
+                  - { label: Sobota, value: sat }
+                  - { label: Niedziela, value: sun }
+              - { name: start, label: Od (np. 20:00), widget: string }
+              - { name: end, label: Do (np. 22:00), widget: string }
+              - name: label
+                label: Opis zajęć
+                widget: object
+                fields:
+                  - { name: pl, label: Po polsku, widget: string }
+                  - { name: en, label: Po angielsku, widget: string }
+              - { name: beginners, label: Dla początkujących, widget: boolean, default: false }
+          - name: scheduleNote
+            label: Uwaga pod planem
+            widget: object
+            fields:
+              - { name: pl, label: Po polsku, widget: text }
+              - { name: en, label: Po angielsku, widget: text }
